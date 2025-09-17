@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/sync?apiKey=ffd91721e11bd77f0088aeff0de1fb1a40f34c5467d2928cb9a3a5b7cecf3528",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}
