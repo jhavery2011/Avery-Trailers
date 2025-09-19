@@ -2,30 +2,26 @@
 
 import { Button } from "@/components/ui/Button/Button";
 import { useLocation } from "@/context/LocationContext";
-import { Discount } from "@/lib/contentful/getDiscount";
-import { MergedModel } from "@/lib/shedsuite/getModels";
-import { MergedDealer } from "@/lib/types/dealers";
-import { FlattenedShed } from "@/lib/types/sheds";
+import { Dealer } from "@/lib/contentful/types/Dealer";
+import { Model } from "@/lib/contentful/types/Model";
+import { Trailer } from "@/lib/contentful/types/Trailer";
 import { sortDealersByDistance } from "@/lib/utils/location";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import SearchInput from "./SearchInput";
-import ShedCard from "./ShedCard";
+import ShedCard from "./TrailerCard";
+import { Discount } from "@/lib/contentful/types/Discount";
+import { parseSizePrice } from "@/lib/utils/utils";
 
 type Props = {
-  sheds: FlattenedShed[];
-  models: MergedModel[];
-  dealers: MergedDealer[];
+  trailers: Trailer[];
+  models: Model[];
+  dealers: Dealer[];
   discount?: Discount | null;
 };
 
-type ShedWithDistance = FlattenedShed & {
-  distanceToUser: number | null;
-  isAtHomeDealer: boolean;
-};
-
 export default function InventoryStock({
-  sheds,
+  trailers,
   models,
   dealers,
   discount,
@@ -45,8 +41,8 @@ export default function InventoryStock({
   const modelOptions = useMemo(
     () =>
       models.map((m) => ({
-        value: m.shedSuiteModel.name,
-        label: m.shedSuiteModel.name,
+        value: m.modelName,
+        label: m.modelName,
       })),
     [models]
   );
@@ -54,8 +50,8 @@ export default function InventoryStock({
   const dealerOptions = useMemo(
     () =>
       dealers.map((dealer) => ({
-        value: dealer.contentfulName!,
-        label: dealer.contentfulName!,
+        value: dealer.dealerShortName!,
+        label: dealer.dealerShortName!,
       })),
     [dealers]
   );
@@ -112,72 +108,68 @@ export default function InventoryStock({
   }, [modelFilter, dealerFilter, sortByProximity, priceSortOrder, router]);
 
   // Step 1: Filter by model & dealer queries
-  const filteredSheds = useMemo(() => {
+  const filteredTrailers = useMemo(() => {
     const modelQuery = modelFilter.toLowerCase();
     const dealerQuery = dealerFilter?.toLowerCase() ?? "";
 
-    return sheds.filter((shed) => {
-      // Match if model matches OR vinName contains the query
+    return trailers.filter((trailer) => {
+      // Match if model name or vinNumber contains the query
       const matchesModelOrVin =
-        shed.model.toLowerCase().includes(modelQuery) ||
-        shed.vinName.toLowerCase().includes(modelQuery);
+        trailer.model.modelName.toLowerCase().includes(modelQuery) ||
+        trailer.vinNumber.toString().includes(modelQuery);
 
-      const dealerName =
-        dealers.find((d) => d.dealer_id === shed.dealer.dealer_id)
-          ?.contentfulName ?? "";
+      const dealerName = trailer.dealer.dealerName ?? "";
       const matchesDealer = dealerName.toLowerCase().includes(dealerQuery);
 
       return matchesModelOrVin && matchesDealer;
     });
-  }, [sheds, modelFilter, dealerFilter, dealers]);
+  }, [trailers, modelFilter, dealerFilter]);
 
-  // Step 1a: Compute dealer distances for all sheds if precise location is available
-  const shedsWithDistance: ShedWithDistance[] = useMemo(() => {
+  // Step 1a: Compute dealer distances for all Trailers if precise location is available
+  const trailersWithDistance = useMemo(() => {
     if (!hasPreciseLocation || !userLocation) {
-      return filteredSheds.map((shed) => ({
-        ...shed,
+      return filteredTrailers.map((trailer) => ({
+        ...trailer,
         distanceToUser: null,
         isAtHomeDealer: false,
       }));
     }
 
-    // Compute distances for *all* dealers, not just filtered ones
+    // Compute distances for all dealers
     const dealerDistances = sortDealersByDistance(userLocation, dealers).reduce(
       (acc, dealer) => {
-        acc[dealer.dealer_id] = dealer.distance;
+        acc[dealer.slug] = dealer.distance;
         return acc;
       },
-      {} as Record<number, number>
+      {} as Record<string, number>
     );
 
     // Find closest dealer overall = home dealer
-    const homeDealerId = Object.entries(dealerDistances).reduce(
-      (closestId, [id]) => {
-        if (closestId === null) return Number(id);
-        return dealerDistances[Number(id)] < dealerDistances[closestId]
-          ? Number(id)
-          : closestId;
+    const homeDealerSlug = Object.entries(dealerDistances).reduce(
+      (closestSlug, [slug, distance]) => {
+        if (closestSlug === null) return slug;
+        return distance < dealerDistances[closestSlug] ? slug : closestSlug;
       },
-      null as number | null
+      null as string | null
     );
 
-    // Attach distance + home flag to each shed
-    return filteredSheds.map((shed) => ({
-      ...shed,
-      distanceToUser: dealerDistances[shed.dealer.dealer_id] ?? null,
-      isAtHomeDealer: shed.dealer.dealer_id === homeDealerId,
+    // Attach distance + home flag to each trailer
+    return filteredTrailers.map((trailer) => ({
+      ...trailer,
+      distanceToUser: dealerDistances[trailer.dealer.slug] ?? null,
+      isAtHomeDealer: trailer.dealer.slug === homeDealerSlug,
     }));
-  }, [filteredSheds, dealers, userLocation, hasPreciseLocation]);
+  }, [filteredTrailers, dealers, userLocation, hasPreciseLocation]);
 
   // Step 2: Multi-level sorting: proximity first, then price
-  const sortedSheds = useMemo(() => {
+  const sortedTrailers = useMemo(() => {
     // Ask for precise location if needed
     if (sortByProximity && !hasPreciseLocation) {
       requestPreciseLocation();
-      return shedsWithDistance; // temporarily unsorted until location is available
+      return trailersWithDistance; // temporarily unsorted until location is available
     }
 
-    return [...shedsWithDistance].sort((a, b) => {
+    return [...trailersWithDistance].sort((a, b) => {
       // Sort by proximity first if enabled
       if (
         sortByProximity &&
@@ -189,13 +181,13 @@ export default function InventoryStock({
       }
 
       // Then sort by cash price
-      const priceA = a.cash_price ?? Infinity;
-      const priceB = b.cash_price ?? Infinity;
+      const priceA = parseSizePrice(a.sizePrice)?.price ?? Infinity;
+      const priceB = parseSizePrice(b.sizePrice)?.price ?? Infinity;
       if (priceSortOrder === "asc") return priceA - priceB;
       return priceB - priceA;
     });
   }, [
-    shedsWithDistance,
+    trailersWithDistance,
     sortByProximity,
     hasPreciseLocation,
     requestPreciseLocation,
@@ -205,9 +197,9 @@ export default function InventoryStock({
   // Step 4: Pagination
   const loadMore = () => setVisibleCount((prev) => prev + 9);
 
-  const visibleSheds = useMemo(() => {
-    return sortedSheds.slice(0, visibleCount);
-  }, [sortedSheds, visibleCount]);
+  const visibleTrailers = useMemo(() => {
+    return sortedTrailers.slice(0, visibleCount);
+  }, [sortedTrailers, visibleCount]);
 
   return (
     <div className="space-y-6 mb-24">
@@ -271,19 +263,11 @@ export default function InventoryStock({
         <span className="text-sm text-gray-500">Requesting location…</span>
       )}
 
-      {visibleSheds.length > 0 ? (
+      {visibleTrailers.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibleSheds.map((shed) => {
-            // Try to find a matching model to grab backup image
-            const matchingModel = models.find(
-              (m) =>
-                m.shedSuiteModel.name.trim().toLowerCase() ===
-                shed.model.trim().toLowerCase()
-            );
-
-            const primaryImageUrl = shed.images_urls?.[0];
-            const modelImageUrl =
-              matchingModel?.contentfulModel.modelImageUrls?.[0];
+          {visibleTrailers.map((trailer) => {
+            const primaryImageUrl = trailer.images?.[0];
+            const modelImageUrl = trailer.model.images[0];
 
             const fallbackImageUrl = primaryImageUrl
               ? undefined
@@ -291,10 +275,10 @@ export default function InventoryStock({
 
             return (
               <ShedCard
-                key={shed.id}
-                shed={shed}
+                key={trailer.vinNumber}
+                shed={trailer}
                 fallbackImageUrl={fallbackImageUrl}
-                isAtHomeDealer={shed.isAtHomeDealer}
+                isAtHomeDealer={trailer.isAtHomeDealer}
                 discount={discount}
               />
             );
@@ -319,16 +303,16 @@ export default function InventoryStock({
         </div>
       )}
       {/* Show "View More" only if there are more items */}
-      {sortedSheds.length > 0 && (
+      {sortedTrailers.length > 0 && (
         <div className="flex flex-col items-center gap-6 mt-16">
-          {visibleCount < sortedSheds.length && (
+          {visibleCount < sortedTrailers.length && (
             <Button theme="light" variant="secondary" onClick={loadMore}>
               View More
             </Button>
           )}
           <p className="text-sm text-dark-gray">
-            Showing {Math.min(visibleCount, sortedSheds.length)} of{" "}
-            {sortedSheds.length} total
+            Showing {Math.min(visibleCount, sortedTrailers.length)} of{" "}
+            {sortedTrailers.length} total
           </p>
         </div>
       )}

@@ -2,8 +2,9 @@ import Link from "next/link";
 
 import Container from "@/components/ui/Container";
 import Logo from "@/components/ui/Logo";
-import { getContentfulContact } from "@/lib/contentful/getContentfulContact";
-import { getFooter } from "@/lib/contentful/getFooter";
+import { getSingleContentful } from "@/lib/contentful/getContentful";
+import { ContactData } from "@/lib/contentful/types/ContactData";
+import { FooterType } from "@/lib/contentful/types/Footer";
 import { getMenu } from "@/lib/getMenu";
 import { formatPhoneNumber } from "@/lib/utils/utils";
 import { Mail, MapPin, PhoneIcon } from "lucide-react";
@@ -11,8 +12,8 @@ import { Mail, MapPin, PhoneIcon } from "lucide-react";
 export default async function Footer() {
   // Fetch footer content and contact info in parallel
   const [footer, contact] = await Promise.all([
-    getFooter(),
-    getContentfulContact(),
+    getSingleContentful<FooterType>("footer"),
+    getSingleContentful<ContactData>("contactUs"),
   ]);
 
   const navLinks = await getMenu(true); // shortMenu = true, truncate the menu for the footer

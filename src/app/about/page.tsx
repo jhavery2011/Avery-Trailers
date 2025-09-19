@@ -3,12 +3,9 @@ import Hero from "@/components/sections/hero/Hero";
 import LinkButton from "@/components/ui/Button/LinkButton";
 import Container from "@/components/ui/Container";
 import SmallCTA from "@/components/ui/SmallCTA";
-import {
-  AboutPageEntry,
-  getContentfulAboutPage,
-} from "@/lib/contentful/getAboutPage";
-import { getSiteMetadata } from "@/lib/contentful/getMetadata";
-import { richTextOptions } from "@/lib/utils/heroRichTextOptions";
+import { getSingleContentful } from "@/lib/contentful/getContentful";
+import { AboutPage } from "@/lib/contentful/types/AboutPage";
+import { SeoMetadata } from "@/lib/contentful/types/SEOMetadata";
 import { buildMetadata } from "@/lib/utils/metadata";
 import { rtoRichTextOptions } from "@/lib/utils/rtoRichTextOptions";
 import { renderRichText } from "@/lib/utils/utils";
@@ -16,39 +13,31 @@ import { CheckCircleIcon } from "lucide-react";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteMeta = await getSiteMetadata(); // site-wide defaults
+  const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata"); // site-wide defaults
 
   const title = "About | Avery Buildings & Barns";
 
-  const description = siteMeta.metaDescription || "";
-  const ogImage = siteMeta.ogImageUrl;
+  const description = siteMeta?.description || "";
+  const ogImage = siteMeta?.ogImage;
 
   return buildMetadata({ title, description, ogImage });
 }
 
 export default async function About() {
-  const page: AboutPageEntry | null = await getContentfulAboutPage();
+  const page = await getSingleContentful<AboutPage>("aboutPage");
 
-  if (!page)
-    return <p className="p-16 mt-48 text-center">Content not available.</p>;
+  if (!page) return notFound();
 
   return (
     <>
       {/* Hero Section */}
       <Hero
-        title={
-          page.heroTitle ? (
-            renderRichText(page.heroTitle, richTextOptions)
-          ) : (
-            <span className="underline-accent">{page.title}</span>
-          )
-        }
-        subtitle={page.heroSubtitle}
+        id="13oaLVypUN6sSBmE7T7HZ0"
         align="center"
         backgroundClassName="bg-light-gray"
-        backgroundImageUrl={page.heroImage}
         theme="light"
         variant="title"
         textCard={false}
@@ -134,11 +123,11 @@ export default async function About() {
                             : ""
                         }`}
                       >
-                        {member.photo.url ? (
+                        {member.photo ? (
                           <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full overflow-hidden mb-4 shadow-md">
                             <Image
-                              src={member.photo.url}
-                              alt={member.photo.title || member.name}
+                              src={member.photo}
+                              alt={`${member.name}'s photo`}
                               width={120}
                               height={120}
                               className="w-full h-full object-cover"
@@ -171,7 +160,7 @@ export default async function About() {
         </section>
       </Container>
 
-      <CTASection />
+      <CTASection id="FeRHHCOGT7v3sxUdVaF2R" />
     </>
   );
 }

@@ -1,24 +1,19 @@
 // components/ModelCard.tsx
 import ProductCard from "@/components/ui/ProductCard";
-import { MergedModel } from "@/lib/shedsuite/getModels";
-import { devLog } from "@/lib/utils/utils";
+import { Model } from "@/lib/contentful/types/Model";
 
 type ModelCardProps = {
-  model: MergedModel;
+  model: Model;
 };
 
 export default function ModelCard({ model }: ModelCardProps) {
-  const { shedSuiteModel, contentfulModel } = model;
-
-  devLog(contentfulModel.shortDescription);
-
   return (
     <ProductCard
-      title={shedSuiteModel.name}
-      href={`/shop/models/${shedSuiteModel.id}`}
-      imageUrl={contentfulModel?.modelImageUrls[0]}
+      title={model.modelName}
+      href={`/shop/models/${model.slug}`}
+      imageUrl={model.images[0]}
       cta={"See Pricing"}
-      subtitle={contentfulModel.shortDescription}
+      subtitle={model.shortDescription}
     />
   );
 }

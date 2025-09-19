@@ -5,7 +5,7 @@ import Image from "next/image";
 import { type ReactNode } from "react";
 import Logo from "./Logo";
 import UnderlineHover from "./text/UnderlineHover";
-import { Discount } from "@/lib/contentful/getDiscount";
+import { Discount } from "@/lib/contentful/types/Discount";
 
 type ProductCardProps = {
   title: string;
@@ -93,7 +93,7 @@ export default function ProductCard({
           {discount?.discountActive && (
             <span className=" bg-accent-heavy-yellow text-black font-heading px-4 py-2 rounded-full inline-flex flex-col items-center justify-center leading-tight mb-2 absolute right-3 sm:right-7 -top-13 shadow-md rotate-15">
               <span className="text-xl font-extrabold">
-                {discount.discountPercentage}%
+                {discount.discountPercent}%
               </span>
               <span className="text-[0.7rem] uppercase">off!</span>
 

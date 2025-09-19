@@ -1,6 +1,7 @@
-import { getContentfulContact } from "@/lib/contentful/getContentfulContact";
 import { formatPhoneNumber } from "@/lib/utils/utils";
 import { Button } from "./Button";
+import { getSingleContentful } from "@/lib/contentful/getContentful";
+import { ContactData } from "@/lib/contentful/types/ContactData";
 
 interface CallNowButtonProps {
   className?: string;
@@ -8,7 +9,7 @@ interface CallNowButtonProps {
 }
 
 export async function CallNowButton({ className, phone }: CallNowButtonProps) {
-  const contactInfo = await getContentfulContact();
+  const contactInfo = await getSingleContentful<ContactData>("contactUs");
   const defaultPhone = contactInfo?.phoneNumber;
 
   const numberToCall = phone ? phone : defaultPhone;

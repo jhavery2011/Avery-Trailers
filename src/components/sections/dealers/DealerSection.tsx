@@ -2,14 +2,14 @@
 
 import LocationButton from "@/components/ui/Button/LocationButton";
 import { useLocation } from "@/context/LocationContext";
-import { MergedDealer } from "@/lib/types/dealers";
+import { Dealer } from "@/lib/contentful/types/Dealer";
 import { sortDealersByDistance } from "@/lib/utils/location";
 import { formatPhoneNumber } from "@/lib/utils/utils";
 import { MapPinHouse, MapPinOff, Truck } from "lucide-react";
 import Link from "next/link";
 
 interface DealersSectionProps {
-  dealers: MergedDealer[];
+  dealers: Dealer[];
 }
 
 export default function DealersSection({ dealers }: DealersSectionProps) {
@@ -80,17 +80,17 @@ export default function DealersSection({ dealers }: DealersSectionProps) {
                 .slice(0, 4)
                 .map((dealer) => (
                   <Link
-                    key={dealer.dealer_id}
-                    href={`/dealers/${dealer.dealer_id}`}
+                    key={dealer.dealerName}
+                    href={`/dealers/${dealer.dealerShortName}`}
                     className="block rounded-md p-2 transition-colors hover:border-main-blue border border-transparent"
                   >
-                    <div key={dealer.dealer_id}>
+                    <div key={dealer.dealerShortName}>
                       <h3 className="font-semibold text-lg text-dark-gray">
-                        {dealer.contentfulName}
+                        {dealer.dealerName}
                       </h3>
                       <p className="text-sm text-gray-600">
-                        {(dealer.phone &&
-                          formatPhoneNumber(dealer.phone, "display")) ||
+                        {(dealer.phoneNumber &&
+                          formatPhoneNumber(dealer.phoneNumber, "display")) ||
                           "Phone not available"}
                       </p>
                       <p className="text-sm text-gray-500">

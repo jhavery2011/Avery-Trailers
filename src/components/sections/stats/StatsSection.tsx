@@ -1,12 +1,13 @@
 import Container from "@/components/ui/Container";
-import { getStatsSection } from "@/lib/contentful/getStats";
 import { getLucideIcon } from "@/lib/utils/getLucideIcon";
 import StatBlock from "./StatBlock";
+import { getSingleContentful } from "@/lib/contentful/getContentful";
+import { StatSection } from "@/lib/contentful/types/StatsSection";
 
 export default async function StatsSection() {
-  const stats = await getStatsSection();
+  const stats = await getSingleContentful<StatSection>("statsSection");
 
-  if (!stats) return null; // or render fallback
+  if (!stats) return null;
 
   const { title, subtitle, statsItems } = stats;
 
@@ -25,22 +26,15 @@ export default async function StatsSection() {
           {/* Stat Blocks */}
           <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-light-gray/50 border-t border-light-gray/50">
             {statsItems?.map((stat, idx) => {
-              // Destructure fields explicitly and assert type for iconName, label, value
-              const { iconName, label, value } = stat.fields as {
-                iconName: string;
-                label: string;
-                value: string;
-              };
-
-              const IconComponent = getLucideIcon(iconName) as
+              const IconComponent = getLucideIcon(stat.iconName) as
                 | React.ElementType
                 | undefined;
 
               return (
                 <StatBlock
-                  key={stat.sys.id}
-                  value={value}
-                  label={label}
+                  key={stat.label}
+                  value={stat.value}
+                  label={stat.label}
                   icon={
                     IconComponent ? (
                       <IconComponent className="w-8 h-8 text-main-blue mb-2" />

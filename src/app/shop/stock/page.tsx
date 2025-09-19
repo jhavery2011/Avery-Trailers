@@ -1,46 +1,42 @@
 import Hero from "@/components/sections/hero/Hero";
 import Container from "@/components/ui/Container";
-import getHeroContent from "@/lib/contentful/getHeroContent";
-import { getDealers } from "@/lib/shedsuite/getDealers";
-import { getMergedModels } from "@/lib/shedsuite/getModels";
-import { getFlattenedSheds } from "@/lib/shedsuite/getSheds";
-import { richTextOptions } from "@/lib/utils/heroRichTextOptions";
-import { renderRichText } from "@/lib/utils/utils";
+import {
+  getContentful,
+  getSingleContentful,
+} from "@/lib/contentful/getContentful";
+import { Dealer } from "@/lib/contentful/types/Dealer";
+import { Discount } from "@/lib/contentful/types/Discount";
+import { Model } from "@/lib/contentful/types/Model";
+import { SeoMetadata } from "@/lib/contentful/types/SEOMetadata";
+import { Trailer } from "@/lib/contentful/types/Trailer";
+import { buildMetadata } from "@/lib/utils/metadata";
 import { Suspense } from "react";
 import InventoryClient from "../InventoryClient";
-import { getContentfulDiscount } from "@/lib/contentful/getDiscount";
-import { getSiteMetadata } from "@/lib/contentful/getMetadata";
-import { buildMetadata } from "@/lib/utils/metadata";
 
 export async function generateMetadata() {
-  const siteMeta = await getSiteMetadata();
+  const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata");
 
   const title = "Stock | Avery Buildings & Barns";
-  const description = siteMeta.metaDescription || "";
-  const ogImage = siteMeta.ogImageUrl;
+  const description = siteMeta?.description || "";
+  const ogImage = siteMeta?.ogImage;
 
   return buildMetadata({ title, description, ogImage });
 }
 
 export default async function ShopPage() {
-  const [models, sheds, dealers, heroData, discount] = await Promise.all([
-    getMergedModels(),
-    getFlattenedSheds(),
-    getDealers(),
-    getHeroContent("In-Stock Buildings")(),
-    getContentfulDiscount(),
+  const [models, trailers, dealers, discount] = await Promise.all([
+    getContentful<Model>("model"),
+    getContentful<Trailer>("trailer"),
+    getContentful<Dealer>("dealer"),
+    getSingleContentful<Discount>("discount"),
   ]);
 
   return (
     <main>
       <Hero
-        title={renderRichText(heroData?.title || "", richTextOptions)}
-        subtitle={heroData?.subtitle || ""}
+        id="9Ax6I0coFCA1mGiYALNA5"
         align="center"
-        backgroundClassName="bg-light-gray "
-        backgroundImageUrl={
-          heroData?.backgroundUrl || "/imgs/Garage-Building.jpg"
-        }
+        backgroundClassName="bg-light-gray"
         theme="light"
         variant="title"
         textCard={false}
@@ -51,7 +47,7 @@ export default async function ShopPage() {
         <Suspense fallback={<div>Loading inventory...</div>}>
           <InventoryClient
             models={models}
-            sheds={sheds}
+            trailers={trailers}
             dealers={dealers}
             discount={discount}
           />

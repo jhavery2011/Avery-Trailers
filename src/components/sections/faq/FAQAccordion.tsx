@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
-import { FAQ } from "@/lib/contentful/getFAQs";
+import { FAQ } from "@/lib/contentful/types/FAQ";
 
 type Props = {
   faqs: FAQ[];

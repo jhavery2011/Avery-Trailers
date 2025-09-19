@@ -1,13 +1,16 @@
 import { Quote } from "lucide-react";
 
-import { getTestimonials } from "@/lib/contentful/getTestimonials";
 import TestimonialCarousel from "./TestimonialCarousel";
+import { getSingleContentful } from "@/lib/contentful/getContentful";
+import { TestimonialSectionType } from "@/lib/contentful/types/TestimonialSection";
 
 export default async function TestimonialSection() {
-  const data = await getTestimonials();
+  const data = await getSingleContentful<TestimonialSectionType>(
+    "testimonialSection"
+  );
   if (!data) return null;
 
-  const { title, subtitle, testimonials } = data;
+  const { title, subtitle, testimonialEntries } = data;
 
   return (
     <section className="max-w-5xl w-full mx-auto px-6 py-16 mb-48">
@@ -17,7 +20,7 @@ export default async function TestimonialSection() {
         <p className="mt-2 text-gray-600 max-w-xl mx-auto">{subtitle}</p>
       </div>
 
-      <TestimonialCarousel testimonials={testimonials} />
+      <TestimonialCarousel testimonials={testimonialEntries} />
     </section>
   );
 }

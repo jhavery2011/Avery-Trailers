@@ -1,8 +1,9 @@
-import { FAQ, getFAQs } from "@/lib/contentful/getFAQs";
+import { getContentful } from "@/lib/contentful/getContentful";
 import FAQAccordion from "./FAQAccordion";
+import { FAQ } from "@/lib/contentful/types/FAQ";
 
 export default async function FAQSection() {
-  const faqs: FAQ[] = await getFAQs();
+  const faqs = await getContentful<FAQ>("faq");
 
   return (
     <section className="bg-white py-32">

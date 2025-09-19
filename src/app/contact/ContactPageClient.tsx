@@ -1,12 +1,12 @@
 "use client";
 
 import Container from "@/components/ui/Container";
-import { ContactInfoData } from "@/lib/contentful/getContentfulContact";
+import { ContactData } from "@/lib/contentful/types/ContactData";
 import ContactForm from "./ContactForm";
 import ContactInfo from "./ContactInfo";
 
 interface Props {
-  contactData: ContactInfoData;
+  contactData: ContactData;
 }
 
 export default function ContactPageClient({ contactData }: Props) {

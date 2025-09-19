@@ -1,6 +1,5 @@
 import { getDistance } from "geolib";
-
-import { Dealer, MergedDealer } from "../types/dealers";
+import { Dealer } from "../contentful/types/Dealer";
 
 export type LatLon = {
   latitude: number;
@@ -41,10 +40,7 @@ export async function getApproxLocationFromIp(): Promise<LatLon | null> {
 }
 
 // Sort dealers by distance to user
-export function sortDealersByDistance(
-  userLocation: LatLon,
-  dealers: MergedDealer[]
-) {
+export function sortDealersByDistance(userLocation: LatLon, dealers: Dealer[]) {
   return dealers
     .filter(
       (dealer) =>

@@ -1,14 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/Button/Button";
-import { MergedModel } from "@/lib/shedsuite/getModels";
+import { Model } from "@/lib/contentful/types/Model";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ModelCard from "./ModelCard";
 import SearchInput from "./SearchInput";
 
 type Props = {
-  models: MergedModel[];
+  models: Model[];
 };
 
 export default function InventoryModels({ models }: Props) {
@@ -31,7 +31,7 @@ export default function InventoryModels({ models }: Props) {
   const filteredModels = useMemo(() => {
     if (!query) return models;
     return models.filter((model) =>
-      model.shedSuiteModel.name.toLowerCase().includes(query.toLowerCase())
+      model.modelName.toLowerCase().includes(query.toLowerCase())
     );
   }, [models, query]);
 
@@ -46,8 +46,8 @@ export default function InventoryModels({ models }: Props) {
   const modelOptions = useMemo(
     () =>
       models.map((m) => ({
-        value: m.shedSuiteModel.name,
-        label: m.shedSuiteModel.name,
+        value: m.modelName,
+        label: m.modelName,
       })),
     [models]
   );
@@ -68,7 +68,7 @@ export default function InventoryModels({ models }: Props) {
       {visibleModels.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {visibleModels.map((model) => (
-            <ModelCard key={model.shedSuiteModel.id} model={model} />
+            <ModelCard key={model.slug} model={model} />
           ))}
         </div>
       ) : (

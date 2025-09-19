@@ -1,51 +1,45 @@
 import CTASection from "@/components/sections/cta/CTASection";
-import Hero from "@/components/sections/hero/Hero";
+import HeroSection from "@/components/sections/hero/Hero";
 import Container from "@/components/ui/Container";
-import { getDealers } from "@/lib/shedsuite/getDealers";
-import DealersClient from "./DealersClient";
-import getHeroContent from "@/lib/contentful/getHeroContent";
-import { renderRichText } from "@/lib/utils/utils";
-import { richTextOptions } from "@/lib/utils/heroRichTextOptions";
-import { getSiteMetadata } from "@/lib/contentful/getMetadata";
+import {
+  getContentful,
+  getSingleContentful,
+} from "@/lib/contentful/getContentful";
+import { Dealer } from "@/lib/contentful/types/Dealer";
+import { SeoMetadata } from "@/lib/contentful/types/SEOMetadata";
 import { Metadata } from "next";
+import DealersClient from "./DealersClient";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteMeta = await getSiteMetadata(); // site-wide defaults
+  const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata"); // site-wide defaults
 
   return {
     title: "Dealers | Avery Buildings & Barns",
-    description: siteMeta.metaDescription || "",
+    description: siteMeta?.description || "",
     openGraph: {
       title: "Dealers | Avery Buildings & Barns",
-      description: siteMeta.metaDescription || "",
-      images: siteMeta.ogImageUrl ? [{ url: siteMeta.ogImageUrl }] : [],
+      description: siteMeta?.description || "",
+      images: siteMeta?.ogImage ? [{ url: siteMeta?.ogImage }] : [],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
       title: "Dealers | Avery Buildings & Barns",
-      description: siteMeta.metaDescription || "",
-      images: siteMeta.ogImageUrl ? [siteMeta.ogImageUrl] : [],
+      description: siteMeta?.description || "",
+      images: siteMeta?.ogImage ? [siteMeta?.ogImage] : [],
     },
   };
 }
 
 export default async function Dealers() {
-  const [dealers, heroData] = await Promise.all([
-    getDealers(),
-    getHeroContent("Dealers Page Hero")(),
-  ]);
+  const dealers = await getContentful<Dealer>("dealer");
 
   return (
     <>
-      <Hero
-        title={renderRichText(heroData?.title || "", richTextOptions)}
-        subtitle={heroData?.subtitle || ""}
+      <HeroSection
+        id="1E9SW3NLqp3jXPpUMVMyaP"
         align="center"
         backgroundClassName="bg-light-gray "
-        backgroundImageUrl={
-          heroData?.backgroundUrl || "/imgs/Garage-Building.jpg"
-        }
         theme="light"
         variant="title"
         textCard={false}
@@ -56,7 +50,7 @@ export default async function Dealers() {
           <DealersClient dealers={dealers} />
         </Container>
       </section>
-      <CTASection />
+      <CTASection id="FeRHHCOGT7v3sxUdVaF2R" />
     </>
   );
 }

@@ -143,3 +143,38 @@ export function titleToSlug(title: string) {
     .replace(/[^a-z0-9 ]/g, "") // remove non-alphanumeric characters except space
     .replace(/\s+/g, "-"); // replace spaces with hyphens
 }
+
+export interface SizePriceParsed {
+  length: number;
+  width: number;
+  option?: string;
+  price: number;
+}
+
+/**
+ * Parses a sizePrice string of format: LLxWW<OPTION> - $PRICE
+ * Example: "12x8XL - $25000" -> { length: 12, width: 8, option: "XL", price: 25000 }
+ */
+export function parseSizePrice(sizePrice?: string): SizePriceParsed | null {
+  if (!sizePrice) return null;
+
+  // Regex breakdown:
+  // (\d{1,2})    => length (1-2 digits)
+  // x            => literal 'x'
+  // (\d{1,2})    => width (1-2 digits)
+  // ([A-Z]{1,3})?=> optional 1-3 uppercase letters for option
+  // \s*-\s*      => dash separator with optional spaces
+  // \$?(\d{1,10})=> $PRICE, 1-10 digits, optional $
+  const regex = /^(\d{1,2})x(\d{1,2})([A-Z]{1,3})?\s*-\s*\$?(\d{1,10})$/;
+
+  const match = sizePrice.match(regex);
+  if (!match) return null;
+
+  const [, lengthStr, widthStr, option, priceStr] = match;
+  return {
+    length: parseInt(lengthStr, 10),
+    width: parseInt(widthStr, 10),
+    option: option || undefined,
+    price: parseInt(priceStr, 10),
+  };
+}

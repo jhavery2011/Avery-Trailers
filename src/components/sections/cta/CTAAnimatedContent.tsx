@@ -10,7 +10,7 @@ type Props = {
   primaryCtaLink: string;
   secondaryCtaText: string;
   secondaryCtaLink: string;
-  backgroundImageUrl: string;
+  backgroundImageUrl?: string;
 };
 
 export default function CTAAnimatedContent({

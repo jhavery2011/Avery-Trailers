@@ -1,21 +1,60 @@
 import LinkButton from "@/components/ui/Button/LinkButton";
 import Container from "@/components/ui/Container";
+import { getSingleContentful } from "@/lib/contentful/getContentful";
+import { CtaButton } from "@/lib/contentful/types/CTASection";
+import { Hero } from "@/lib/contentful/types/Hero";
+import { richTextOptions } from "@/lib/utils/heroRichTextOptions";
+import { renderRichText } from "@/lib/utils/utils";
+import { Document } from "@contentful/rich-text-types";
 import Image from "next/image";
-import { HeroProps } from "./types";
+import React, { ReactNode } from "react";
 
-export default function Hero({
-  title,
-  subtitle,
+interface HeroProps {
+  id?: string;
+  title?: string | ReactNode | Document;
+  subtitle?: string;
+  background?: string;
+  variant?: "full" | "third" | "title";
+  align?: "center" | "left" | "right";
+  theme?: "dark" | "light";
+  backgroundClassName?: string;
+  textCard?: boolean;
+  blendOverlay?: boolean;
+}
+
+export default async function HeroSection({
+  id,
+  title: propTitle,
+  subtitle: propSubtitle,
+  background: propBackground,
   variant = "full",
   align = "center",
-  primaryCTA,
-  secondaryCTA,
   backgroundClassName = "bg-light-blue",
-  backgroundImageUrl,
   theme = "dark",
   textCard = true,
   blendOverlay = false,
 }: HeroProps) {
+  let hero: Hero | null = null;
+  let primaryCTA: CtaButton | undefined;
+  let secondaryCTA: CtaButton | undefined;
+
+  if (id) {
+    hero = await getSingleContentful<Hero>("hero", id);
+    if (hero?.ctaButtons?.length) {
+      [primaryCTA, secondaryCTA] = hero.ctaButtons;
+    }
+  }
+
+  const title = hero?.title ?? propTitle;
+  const subtitle = hero?.subtitle ?? propSubtitle;
+  const background = hero?.background ?? propBackground;
+
+  const renderTitle = (title: string | ReactNode | Document) => {
+    if (typeof title === "string") return title; // plain string
+    if (React.isValidElement(title)) return title; // JSX element
+    return renderRichText(title, richTextOptions); // Contentful rich text
+  };
+
   const heightClasses = {
     full: "min-h-[90vh] md:min-h-[100vh]",
     third: "min-h-[65vh]",
@@ -32,10 +71,10 @@ export default function Hero({
     <section
       className={`relative ${backgroundClassName} ${heightClasses[variant]} flex mb-24`}
     >
-      {backgroundImageUrl && (
+      {background && (
         <>
           <Image
-            src={backgroundImageUrl}
+            src={background}
             alt="Hero background"
             fill
             priority={true}
@@ -67,7 +106,7 @@ export default function Hero({
               theme === "dark" ? "text-white" : "text-black"
             }`}
           >
-            {title}
+            {title && renderTitle(title)}
           </h1>
           {subtitle && (
             <p
@@ -89,27 +128,27 @@ export default function Hero({
                 : "justify-start"
             }`}
           >
-            {primaryCTA && (
+            {primaryCTA?.ctaHref && (
               <LinkButton
-                href={primaryCTA.href}
+                href={primaryCTA.ctaHref}
                 variant="accent"
                 theme={theme}
                 showHeroIcon
                 className="flex-1"
               >
-                {primaryCTA.label}
+                {primaryCTA.ctaText}
               </LinkButton>
             )}
-            {secondaryCTA && (
+            {secondaryCTA?.ctaHref && (
               <LinkButton
-                href={secondaryCTA.href}
+                href={secondaryCTA.ctaHref}
                 variant="secondary"
                 theme={theme}
                 className={`flex-1 ${
                   primaryCTA && "md:min-h-[80px] min-h-[64px]"
                 }`}
               >
-                {secondaryCTA.label}
+                {secondaryCTA.ctaText}
               </LinkButton>
             )}
           </div>

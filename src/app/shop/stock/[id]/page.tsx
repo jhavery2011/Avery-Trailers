@@ -3,38 +3,42 @@ import Hero from "@/components/sections/hero/Hero";
 import Container from "@/components/ui/Container";
 import ImageCarousel from "@/components/ui/ImageCarousel/ImageCarousel";
 import SmallCTA from "@/components/ui/SmallCTA";
-import { getContentfulDiscount } from "@/lib/contentful/getDiscount";
-import { getSiteMetadata } from "@/lib/contentful/getMetadata";
-import { getDealers } from "@/lib/shedsuite/getDealers";
-import { getFlattenedSheds } from "@/lib/shedsuite/getSheds";
+import {
+  getContentful,
+  getSingleContentful,
+} from "@/lib/contentful/getContentful";
+import { Dealer } from "@/lib/contentful/types/Dealer";
+import { Discount } from "@/lib/contentful/types/Discount";
+import { SeoMetadata } from "@/lib/contentful/types/SEOMetadata";
+import { Trailer } from "@/lib/contentful/types/Trailer";
 import { buildMetadata } from "@/lib/utils/metadata";
-import { getRealPrice } from "@/lib/utils/utils";
+import { getRealPrice, parseSizePrice } from "@/lib/utils/utils";
 import { notFound } from "next/navigation";
-import ShedAvailability from "./ShedAvailability";
+import ShedAvailability from "./TrailerAvailability";
 
 interface StockPageParams {
   params: Promise<{ id: string }>;
 }
 
 export async function generateMetadata({ params }: StockPageParams) {
-  const siteMeta = await getSiteMetadata();
+  const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata");
   const { id } = await params;
 
-  const sheds = await getFlattenedSheds();
-  const shed = sheds.find((s) => s.id === Number(id));
+  const trailers = await getContentful<Trailer>("trailer");
+  const trailer = trailers.find((t) => t.vinNumber === Number(id));
 
   // Fallback to site-wide metadata if stock item not found
-  if (!shed) {
+  if (!trailer) {
     return buildMetadata({
       title: "Avery Buildings & Barns",
-      description: siteMeta.metaDescription || "",
-      ogImage: siteMeta.ogImageUrl,
+      description: siteMeta?.description || "",
+      ogImage: siteMeta?.ogImage,
     });
   }
 
-  const title = `${shed.title} | Avery Buildings & Barns`;
-  const description = siteMeta.metaDescription;
-  const ogImage = shed.images_urls[0] || siteMeta.ogImageUrl;
+  const title = `${trailer.title} | Avery Buildings & Barns`;
+  const description = siteMeta?.description;
+  const ogImage = trailer.images[0] || siteMeta?.ogImage;
 
   return buildMetadata({ title, description, ogImage });
 }
@@ -46,20 +50,29 @@ export default async function StockPage({
 }) {
   const { id } = await params;
 
-  const [sheds, discount, dealers] = await Promise.all([
-    getFlattenedSheds(),
-    getContentfulDiscount(),
-    getDealers(),
+  const [trailers, dealers, discount] = await Promise.all([
+    getContentful<Trailer>("trailer"),
+    getContentful<Dealer>("dealer"),
+    getSingleContentful<Discount>("discount"),
   ]);
 
-  const thisShed = sheds.find((shed) => shed.id === Number(id));
+  const thisTrailer = trailers.find(
+    (trailer) => trailer.vinNumber === Number(id)
+  );
+
+  const { length, width, option, price } =
+    parseSizePrice(thisTrailer?.sizePrice) || {};
+
+  if (price === undefined) {
+    throw new Error(`Trailer ${thisTrailer?.title} has invalid sizePrice`);
+  }
 
   const realPrice =
-    discount?.discountActive && thisShed
-      ? getRealPrice(thisShed?.cash_price, discount.discountPercentage)
+    discount?.discountActive && thisTrailer
+      ? getRealPrice(price, discount.discountPercent)
       : null;
 
-  if (!thisShed) {
+  if (!thisTrailer) {
     notFound();
   }
 
@@ -69,15 +82,16 @@ export default async function StockPage({
       <Hero
         title={
           <>
-            #{thisShed.serial_number.slice(-4)}{" "}
+            #{thisTrailer.vinNumber}{" "}
             <span className="underline-accent">
-              {thisShed.title || thisShed.model}
+              {thisTrailer.title}
+              {option && ` ${option}`}
             </span>
           </>
         }
         align="center"
         backgroundClassName="bg-light-blue"
-        backgroundImageUrl={thisShed.images_urls?.[0]}
+        background={thisTrailer.images?.[0]}
         theme="light"
         variant="title"
         textCard={false}
@@ -89,11 +103,11 @@ export default async function StockPage({
         <Container className="flex flex-col md:flex-row gap-8 -mt-12 mb-12">
           {/* Left: Pictures */}
           <div className="md:w-1/2 rounded-md overflow-hidden shadow-md max-h-fit">
-            {thisShed.images_urls?.length > 0 ? (
+            {thisTrailer.images?.length > 0 ? (
               <ImageCarousel
-                images={thisShed.images_urls}
-                alt={thisShed.title}
-                videos={thisShed.youtubeVideoUrls}
+                images={thisTrailer.images}
+                alt={thisTrailer.title}
+                videos={thisTrailer.youtubeVideoUrls}
               />
             ) : (
               <div className="bg-gray-100 flex items-center justify-center h-64 rounded-md">
@@ -111,7 +125,7 @@ export default async function StockPage({
               {discount?.discountActive && (
                 <span className="bg-accent-heavy-yellow text-black font-heading font-semibold px-3 py-1 rounded-full text-sm inline-flex flex-col items-center justify-center leading-tight shadow-md absolute right-5 -top-3 rotate-10">
                   <span className="text-lg font-extrabold">
-                    {discount.discountPercentage}%
+                    {discount.discountPercent}%
                   </span>
                   <span className="text-[0.65rem] uppercase">off!</span>
                 </span>
@@ -127,32 +141,30 @@ export default async function StockPage({
                       ${realPrice.toLocaleString()}
                     </span>
                     <span className="text-green-600 font-semibold">
-                      ${Math.ceil(thisShed.cash_price).toLocaleString()}
+                      ${Math.ceil(price).toLocaleString()}
                       <span className="text-gray-500 text-sm">+tax</span>
                     </span>
                   </>
                 ) : (
-                  <span>
-                    ${Math.ceil(thisShed.cash_price).toLocaleString()}+tax
-                  </span>
+                  <span>${Math.ceil(price).toLocaleString()}+tax</span>
                 )}
               </li>
 
-              {thisShed.min_rto_price > 0 && (
+              {/* {thisTrailer.min_rto_price > 0 && (
                 <li>
                   <strong>Rent-To-Own:</strong> Starting at $
-                  {thisShed.min_rto_price.toLocaleString()}+tax / month for{" "}
-                  {thisShed.max_rto_terms} months
+                  {thisTrailer.min_rto_price.toLocaleString()}+tax / month for{" "}
+                  {thisTrailer.max_rto_terms} months
                 </li>
-              )}
+              )} */}
             </ul>
 
             {/* Description */}
-            {thisShed.description && (
+            {thisTrailer.description && (
               <div>
                 <h2 className="text-2xl font-semibold mb-4">Description</h2>
                 <p className="text-dark-gray">
-                  {thisShed.description.replace(/<\/?[^>]+(>|$)/g, "") ||
+                  {thisTrailer.description.replace(/<\/?[^>]+(>|$)/g, "") ||
                     "No description available."}
                 </p>
               </div>
@@ -165,59 +177,32 @@ export default async function StockPage({
                 <h3 className="text-2xl font-semibold mb-4">Details</h3>
                 <ul className="space-y-2 text-dark-gray">
                   <li>
-                    <strong>Size:</strong> {thisShed.width}&apos; x{" "}
-                    {thisShed.length}&apos;
+                    <strong>Size:</strong> {width}&apos; x {length}
+                    &apos;
                   </li>
                   <li>
-                    <strong>Condition:</strong> {thisShed.condition}
+                    <strong>Condition:</strong> New
                   </li>
-                  {!thisShed.siding_color.includes("N/A") && (
-                    <li>
-                      <strong>Siding:</strong> {thisShed.siding_material} (
-                      {thisShed.siding_color})
-                    </li>
-                  )}
-                  {!thisShed.trim_color.includes("N/A") && (
-                    <li>
-                      <strong>Trim:</strong> {thisShed.trim_material} (
-                      {thisShed.trim_color})
-                    </li>
-                  )}
-                  {!thisShed.roofing_color.includes("N/A") && (
-                    <li>
-                      <strong>Roof:</strong> {thisShed.roofing_material} (
-                      {thisShed.roofing_color})
-                    </li>
-                  )}
-                  {thisShed.pending_sale && (
-                    <li className="text-red-600 font-semibold">Pending Sale</li>
-                  )}
                 </ul>
               </div>
 
               {/* Right: Included Model Options / Add-ons */}
-              {thisShed.addons && thisShed.addons.length > 0 && (
+              {thisTrailer.options && thisTrailer.options.length > 0 && (
                 <div>
                   <h3 className="text-xl font-semibold mb-4 mt-4 md:mt-0">
                     Included Add-ons
                   </h3>
                   <ul className="space-y-2">
-                    {thisShed.addons.map((addon) => {
-                      const fields = addon.fields as {
-                        optionTitle: string;
-                        optionDescription: string;
-                      };
+                    {thisTrailer.options.map((option) => {
                       return (
                         <li
-                          key={addon.sys.id}
+                          key={option.title}
                           className="border p-4 rounded-md"
                         >
-                          <div className="font-medium">
-                            {fields.optionTitle}
-                          </div>
-                          {fields.optionDescription && (
+                          <div className="font-medium">{option.title}</div>
+                          {option.description && (
                             <p className="text-dark-gray text-sm mt-1">
-                              {fields.optionDescription}
+                              {option.description}
                             </p>
                           )}
                         </li>
@@ -229,23 +214,26 @@ export default async function StockPage({
             </div>
 
             {/* Availability */}
-            <ShedAvailability shedDealer={thisShed.dealer} dealers={dealers} />
+            <ShedAvailability
+              trailerDealer={thisTrailer.dealer}
+              dealers={dealers}
+            />
           </div>
         </Container>
       </section>
 
       {/* CTA Section */}
       <SmallCTA
-        title={`Interested in this ${thisShed.title}?`}
+        title={`Interested in this ${thisTrailer.title}?`}
         subtitle="Contact us to learn more and secure it today."
-        defaultPhone={thisShed.dealer.phone}
+        defaultPhone={thisTrailer.dealer.phoneNumber}
       />
 
       {/* Contact Form */}
       <ContactForm
         title="Send us a message about this item"
         className="pb-8 mb-12 bg-none shadow-none rounded-none max-w-5xl"
-        toEmail={thisShed.dealer.email}
+        toEmail={thisTrailer.dealer.email}
       />
     </>
   );

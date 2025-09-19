@@ -1,14 +1,9 @@
 "use client";
 
+import { Testimonial } from "@/lib/contentful/types/TestimonialSection";
 import useEmblaCarousel from "embla-carousel-react";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
-
-type Testimonial = {
-  name: string;
-  testimonial: string;
-  reviewUrl: string;
-};
 
 type Props = {
   testimonials: Testimonial[];
@@ -57,7 +52,7 @@ export default function TestimonialCarousel({ testimonials }: Props) {
             >
               <div className="flex flex-col justify-between h-full gap-6">
                 <p className="italic text-lg text-black flex-grow">
-                  &quot;{testimonial.testimonial}&quot;
+                  &quot;{testimonial.quote}&quot;
                 </p>
                 <p className="font-semibold text-right text-black">
                   {testimonial.name}

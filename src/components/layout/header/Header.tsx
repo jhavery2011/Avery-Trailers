@@ -178,9 +178,9 @@ export function Header({ navLinks, mobileNavLinks }: HeaderProps) {
             }`}
                 >
                   <div className="flex flex-col py-2">
-                    {link.dropdown.map((item) => (
+                    {link.dropdown.map((item, i) => (
                       <Link
-                        key={item.name}
+                        key={i}
                         href={item.href}
                         className="px-4 py-2"
                         onClick={() => setOpenDropdown(null)}

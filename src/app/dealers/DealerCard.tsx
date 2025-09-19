@@ -1,6 +1,6 @@
 import Card from "@/components/ui/Card";
 import UnderlineHover from "@/components/ui/text/UnderlineHover";
-import type { MergedDealer } from "@/lib/types/dealers";
+import { Dealer } from "@/lib/contentful/types/Dealer";
 import { formatPhoneNumber } from "@/lib/utils/utils";
 import {
   ArrowRightIcon,
@@ -13,7 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 interface DealerCardProps {
-  dealer: MergedDealer;
+  dealer: Dealer;
   isClosest?: boolean; // optional prop to show badge
 }
 
@@ -21,7 +21,7 @@ export default function DealerCard({
   dealer,
   isClosest = false,
 }: DealerCardProps) {
-  const initials = dealer.name
+  const initials = dealer.dealerShortName
     .split(" ")
     .slice(0, 2)
     .map((word) => word[0]?.toUpperCase())
@@ -30,10 +30,10 @@ export default function DealerCard({
   return (
     <Card className="relative h-full flex flex-col group ring-2 ring-light-blue hover:ring-main-blue transition p-0 overflow-visible">
       {/* Background Image */}
-      {dealer.logo_url && (
+      {dealer.heroBackground && (
         <Image
-          src={dealer.logo_url}
-          alt={dealer.name}
+          src={dealer.heroBackground}
+          alt={dealer.dealerShortName}
           fill
           className="object-cover absolute inset-0 opacity-2 group-hover:opacity-5 transition grayscale"
         />
@@ -51,7 +51,7 @@ export default function DealerCard({
         {/* Avatar + Name */}
         <div className="flex items-center gap-x-4 mb-4">
           <Link
-            href={`/dealers/${dealer.dealer_id}`}
+            href={`/dealers/${dealer.slug}`}
             className="flex items-center gap-4 hover:text-main-blue group/pfp"
           >
             {/* Avatar */}
@@ -59,7 +59,7 @@ export default function DealerCard({
               {dealer.profilePic ? (
                 <Image
                   src={dealer.profilePic}
-                  alt={`${dealer.name} avatar`}
+                  alt={`${dealer.dealerShortName} avatar`}
                   width={56}
                   height={56}
                   className="w-full h-full rounded-full object-cover"
@@ -71,20 +71,20 @@ export default function DealerCard({
 
             {/* Name */}
             <h3 className="text-md sm:text-xl font-semibold leading-tight">
-              {dealer.contentfulName}
+              {dealer.dealerName}
             </h3>
           </Link>
         </div>
 
         <ul className="mt-3 text-sm text-gray-800 space-y-2">
-          {dealer.phone && (
+          {dealer.phoneNumber && (
             <li className="items-center">
               <a
-                href={`tel:${dealer.phone.replace(/\D/g, "")}`}
+                href={`tel:${dealer.phoneNumber.replace(/\D/g, "")}`}
                 className="flex w-fit items-center gap-2 hover:text-main-blue"
               >
                 <PhoneIcon className="w-4 h-4 inline" />
-                {formatPhoneNumber(dealer.phone)}
+                {formatPhoneNumber(dealer.phoneNumber)}
               </a>
             </li>
           )}
@@ -122,9 +122,9 @@ export default function DealerCard({
       </div>
 
       {/* Bottom CTA bar */}
-      {dealer.builder_url && (
+      {dealer.slug && (
         <Link
-          href={`/shop/stock?dealer=${dealer.contentfulName}`}
+          href={`/shop/stock?dealer=${dealer.slug}`}
           className="bg-light-blue p-2 text-sm font-medium text-dark-gray flex justify-center items-center gap-1 z-10 group/cta"
         >
           <UnderlineHover className=" items-center group-hover/cta:after:w-full">

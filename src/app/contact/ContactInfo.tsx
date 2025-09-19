@@ -1,4 +1,4 @@
-import { ContactInfoData } from "@/lib/contentful/getContentfulContact";
+import { ContactData } from "@/lib/contentful/types/ContactData";
 import { formatPhoneNumber } from "@/lib/utils/utils";
 import { LucideIcon, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
@@ -17,7 +17,7 @@ export default function ContactInfo({
   streetAddress,
   googleMapsLink,
   phoneNumber,
-}: ContactInfoData) {
+}: ContactData) {
   return (
     <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto mt-24">
       <ContactCard

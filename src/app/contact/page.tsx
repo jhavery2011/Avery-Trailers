@@ -1,45 +1,43 @@
 import Hero from "@/components/sections/hero/Hero";
 import Container from "@/components/ui/Container";
-import { getContentfulContact } from "@/lib/contentful/getContentfulContact";
-import { getDealers } from "@/lib/shedsuite/getDealers";
-import { richTextOptions } from "@/lib/utils/heroRichTextOptions";
-import { renderRichText } from "@/lib/utils/utils";
+import {
+  getContentful,
+  getSingleContentful,
+} from "@/lib/contentful/getContentful";
+import { ContactData } from "@/lib/contentful/types/ContactData";
+import { Dealer } from "@/lib/contentful/types/Dealer";
+import { SeoMetadata } from "@/lib/contentful/types/SEOMetadata";
+import { buildMetadata } from "@/lib/utils/metadata";
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import DealersClient from "../dealers/DealersClient";
 import ContactPageClient from "./ContactPageClient";
-import { Metadata } from "next";
-import { getSiteMetadata } from "@/lib/contentful/getMetadata";
-import { buildMetadata } from "@/lib/utils/metadata";
-import { notFound } from "next/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteMeta = await getSiteMetadata(); // site-wide defaults
+  const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata"); // site-wide defaults
 
   const title = "Contact | Avery Buildings & Barns";
 
-  const description = siteMeta.metaDescription || "";
-  const ogImage = siteMeta.ogImageUrl;
+  const description = siteMeta?.description || "";
+  const ogImage = siteMeta?.ogImage;
 
   return buildMetadata({ title, description, ogImage });
 }
 
 export default async function ContactPage() {
   const [contactData, dealers] = await Promise.all([
-    getContentfulContact(),
-    getDealers(),
+    getSingleContentful<ContactData>("contactUs"),
+    getContentful<Dealer>("dealer"),
   ]);
 
   if (!contactData || !dealers) return notFound();
 
-  const { title, subtitle, heroImageUrl } = contactData;
-
   return (
     <main className="space-y-32 ">
       <Hero
-        title={renderRichText(title, richTextOptions)}
-        subtitle={subtitle}
+        id="1fjZUDZdQxsR7kN3uCDjH5"
         align="center"
         backgroundClassName="bg-light-gray"
-        backgroundImageUrl={heroImageUrl}
         theme="light"
         variant="title"
         textCard={false}

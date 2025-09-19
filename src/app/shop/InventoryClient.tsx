@@ -1,25 +1,25 @@
 "use client";
 
-import { MergedModel } from "@/lib/shedsuite/getModels";
-import { MergedDealer } from "@/lib/types/dealers";
-import { FlattenedShed } from "@/lib/types/sheds";
+import LocationButton from "@/components/ui/Button/LocationButton";
+import { useLocation } from "@/context/LocationContext";
+import { Dealer } from "@/lib/contentful/types/Dealer";
+import { Model } from "@/lib/contentful/types/Model";
+import { Trailer } from "@/lib/contentful/types/Trailer";
 import { usePathname, useRouter } from "next/navigation";
 import InventoryModels from "./InventoryModels";
 import InventoryStock from "./InventoryStock";
-import { Discount } from "@/lib/contentful/getDiscount";
-import LocationButton from "@/components/ui/Button/LocationButton";
-import { useLocation } from "@/context/LocationContext";
+import { Discount } from "@/lib/contentful/types/Discount";
 
 interface InventoryClientProps {
-  models: MergedModel[];
-  sheds: FlattenedShed[];
-  dealers: MergedDealer[];
+  models: Model[];
+  trailers: Trailer[];
+  dealers: Dealer[];
   discount?: Discount | null;
 }
 
 export default function InventoryClient({
   models,
-  sheds,
+  trailers,
   dealers,
   discount,
 }: InventoryClientProps) {
@@ -75,7 +75,7 @@ export default function InventoryClient({
         <InventoryModels models={models} />
       ) : (
         <InventoryStock
-          sheds={sheds}
+          trailers={trailers}
           models={models}
           dealers={dealers}
           discount={discount}

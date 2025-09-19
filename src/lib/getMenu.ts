@@ -1,6 +1,6 @@
-import { getContentfulDealers } from "./contentful/getContentfulDealers";
-import { getContentfulModels } from "./contentful/getContentfulModels";
-import { getOptionsPages } from "./contentful/getOptionsPages";
+import { getContentful } from "./contentful/getContentful";
+import { Dealer } from "./contentful/types/Dealer";
+import { ModelList } from "./contentful/types/Model";
 
 export type NavLinkItem = {
   name: string;
@@ -9,30 +9,22 @@ export type NavLinkItem = {
 };
 
 export async function getMenu(shortMenu = false): Promise<NavLinkItem[]> {
-  const [models, dealers, modelOptionsPages] = await Promise.all([
-    getContentfulModels(),
-    getContentfulDealers(),
-    getOptionsPages(),
+  const [models, dealers] = await Promise.all([
+    getContentful<ModelList>("modelList"),
+    getContentful<Dealer>("dealer"),
   ]);
 
-  const modelLinks: NavLinkItem[] = models.map((model) => ({
-    name: model?.modelName as string,
-    href: `/shop/models/${model?.modelId}`,
-  }));
+  const modelLinks: NavLinkItem[] = models
+    .flatMap((list) => list.models) // flatten all the Model[] arrays
+    .map((model) => ({
+      name: model.modelName,
+      href: `/shop/models/${model.slug}`, // using slug for URL
+    }));
 
   const dealerLinks: NavLinkItem[] = dealers.map((dealer) => ({
     name: dealer.dealerShortName as string,
-    href: `/dealers/${dealer.dealerId}`,
+    href: `/dealers/${dealer.slug}`,
   }));
-
-  // Only include model optoions pages if not shortMenu
-  const modelOptionsLinks: NavLinkItem[] =
-    !shortMenu && modelOptionsPages
-      ? modelOptionsPages.map((optPage) => ({
-          name: optPage.title as string,
-          href: `/options/${optPage.slug}`,
-        }))
-      : [];
 
   const navLinks: NavLinkItem[] = [
     { name: "Home", href: "/" },
@@ -44,15 +36,10 @@ export async function getMenu(shortMenu = false): Promise<NavLinkItem[]> {
     {
       name: "Info",
       href: "/about",
-      dropdown: [
-        { name: "Delivery", href: "/about/delivery" },
-        { name: "Rent-to-Own", href: "/about/rent-to-own" },
-        { name: "Avery Story", href: "/about" },
-        ...modelOptionsLinks, // remove dropdown for shortMenu
-      ],
+      dropdown: [{ name: "Avery Story", href: "/about" }],
     },
     {
-      name: "Building Styles",
+      name: "Trailer Styles",
       href: "/shop/models",
       dropdown: shortMenu ? undefined : modelLinks, // remove dropdown for shortMenu
     },
