@@ -8,7 +8,7 @@ export const buttonVariants: Record<string, string> = {
   "primary-dark":
     "bg-light-blue text-dark-blue ring-main-blue hover:bg-light-blue hover:ring-light-blue shadow-xl hover:shadow-2xl",
   "primary-light":
-    "bg-main-blue text-white ring-dark-blue hover:bg-main-blue/90 hover:ring-dark-blue/90 shadow-xl",
+    "bg-main-blue text-accent-light-yellow hover:text-accent-heavy-yellow ring-dark-blue hover:bg-main-blue/90 hover:ring-dark-blue/90 shadow-xl ",
 
   "secondary-dark":
     "ring-light-gray/20 text-white hover:ring-white/80 bg-dark-gray/80",

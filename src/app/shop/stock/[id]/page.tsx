@@ -177,8 +177,8 @@ export default async function StockPage({
                 <h3 className="text-2xl font-semibold mb-4">Details</h3>
                 <ul className="space-y-2 text-dark-gray">
                   <li>
-                    <strong>Size:</strong> {width}&apos; x {length}
-                    &apos;
+                    <strong>Size:</strong> {width}&apos; x {length}&apos;
+                    {option ? ` ${option}` : ""}
                   </li>
                   <li>
                     <strong>Condition:</strong> New

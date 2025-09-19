@@ -71,7 +71,7 @@ export default function InventoryStock({
   );
 
   // State for visible count (pagination) and user location
-  const [visibleCount, setVisibleCount] = useState(100); // show 100 sheds initially
+  const [visibleCount, setVisibleCount] = useState(100); // show 100 initially
   const { userLocation, hasPreciseLocation, requestPreciseLocation } =
     useLocation();
 
@@ -287,7 +287,7 @@ export default function InventoryStock({
       ) : (
         <div className="flex flex-col items-center justify-center py-24 text-center text-gray-500">
           <p className="mb-4 text-lg">
-            No ready-to-ship sheds found matching your search.
+            No ready-to-ship inventory found matching your search.
           </p>
           <Button
             className="px-4 py-2 rounded border bg-gray-200 hover:bg-gray-300"

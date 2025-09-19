@@ -34,9 +34,8 @@ export async function getMenu(shortMenu = false): Promise<NavLinkItem[]> {
       dropdown: shortMenu ? undefined : dealerLinks, // remove dropdown for shortMenu
     },
     {
-      name: "Info",
+      name: "Story",
       href: "/about",
-      dropdown: [{ name: "Avery Story", href: "/about" }],
     },
     {
       name: "Trailer Styles",

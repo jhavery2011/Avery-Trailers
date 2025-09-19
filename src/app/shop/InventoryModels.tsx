@@ -16,7 +16,7 @@ export default function InventoryModels({ models }: Props) {
   const searchParams = useSearchParams();
 
   const [query, setQuery] = useState(searchParams.get("model") ?? "");
-  const [visibleCount, setVisibleCount] = useState(100); // show 100 sheds initially
+  const [visibleCount, setVisibleCount] = useState(100); // show 100 initially
 
   // Keep URL in sync
   useEffect(() => {

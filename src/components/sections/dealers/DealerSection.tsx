@@ -37,7 +37,7 @@ export default function DealersSection({ dealers }: DealersSectionProps) {
                 }
               >
                 {hasPreciseLocation ? (
-                  <MapPinHouse size={32} className="text-main-blue" />
+                  <MapPinHouse size={32} className="text-accent-heavy-yellow" />
                 ) : (
                   <MapPinOff size={32} className="text-gray-400" />
                 )}

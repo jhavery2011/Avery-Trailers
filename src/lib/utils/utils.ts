@@ -170,7 +170,7 @@ export function parseSizePrice(sizePrice?: string): SizePriceParsed | null {
   const match = sizePrice.match(regex);
   if (!match) return null;
 
-  const [, lengthStr, widthStr, option, priceStr] = match;
+  const [, widthStr, lengthStr, option, priceStr] = match;
   return {
     length: parseInt(lengthStr, 10),
     width: parseInt(widthStr, 10),

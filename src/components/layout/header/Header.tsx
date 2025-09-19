@@ -103,10 +103,10 @@ export function Header({ navLinks, mobileNavLinks }: HeaderProps) {
       <div
         className={`w-full h-full absolute top-0 transition-all duration-300 ${
           !canShrink || prefersReducedMotion
-            ? "bg-white/80 backdrop-blur-lg shadow-md" // always small / static background for mobile or reduced motion
+            ? "bg-black/80 backdrop-blur-lg shadow-md" // always small / static background for mobile or reduced motion
             : isScrolled
-            ? "bg-white/80 backdrop-blur-lg shadow-md" // shrink background when scrolled on desktop
-            : "bg-white/70 backdrop-blur-sm shadow-sm" // default large header background
+            ? "bg-black/80 backdrop-blur-lg shadow-md" // shrink background when scrolled on desktop
+            : "bg-black/70 backdrop-blur-sm shadow-sm" // default large header background
         }`}
       />
 
@@ -125,7 +125,7 @@ export function Header({ navLinks, mobileNavLinks }: HeaderProps) {
 
         {/* Desktop Nav */}
         <nav
-          className={`hidden h-full lg:flex gap-8 items-center font-heading transition-all duration-300 ${
+          className={`hidden h-full lg:flex gap-8 items-center font-heading transition-all duration-300 text-white ${
             headerHeightClass === "h-20" ? "text-lg" : "font-bold text-xl"
           }`}
         >
@@ -173,8 +173,8 @@ export function Header({ navLinks, mobileNavLinks }: HeaderProps) {
             }
             ${
               isScrolled
-                ? "bg-white/80 backdrop-blur-lg shadow-md"
-                : "bg-white/70 backdrop-blur-sm shadow-sm"
+                ? "bg-black/80 backdrop-blur-lg shadow-md"
+                : "bg-black/70 backdrop-blur-sm shadow-sm"
             }`}
                 >
                   <div className="flex flex-col py-2">
@@ -206,7 +206,7 @@ export function Header({ navLinks, mobileNavLinks }: HeaderProps) {
           {mobileOpen ? (
             ""
           ) : (
-            <Menu className="hover:text-main-blue transition-colors duration-200" />
+            <Menu className="text-accent-heavy-yellow transition-colors duration-200" />
           )}
         </button>
       </div>

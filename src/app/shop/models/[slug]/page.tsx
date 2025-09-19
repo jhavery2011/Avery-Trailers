@@ -143,7 +143,7 @@ export default async function ModelPage({
                       key={i}
                       className="flex items-center gap-2 bg-light-blue/10 text-dark-gray px-3 py-2 rounded-full"
                     >
-                      <CircleCheckBig className="w-4 h-4 text-main-blue" />
+                      <CircleCheckBig className="w-4 h-4 text-accent-heavy-yellow" />
                       <span className="text-sm font-medium">{feature}</span>
                     </li>
                   ))}
@@ -158,8 +158,8 @@ export default async function ModelPage({
                   <h3 className="text-xl font-semibold mb-4">Options</h3>
                   <ul className="space-y-2">
                     {model.options.map((option) => (
-                      <li key={option!.title} className="border p-4 rounded-md">
-                        <div className="font-medium">{option!.title}</div>
+                      <li key={option.title} className="border p-4 rounded-md">
+                        <div className="font-medium">{option.title}</div>
                       </li>
                     ))}
                   </ul>

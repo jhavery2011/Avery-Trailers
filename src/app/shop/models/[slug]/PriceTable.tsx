@@ -7,6 +7,7 @@ type Variation = {
   width: number;
   length: number;
   price: number;
+  option?: string;
 };
 
 type Props = {
@@ -73,39 +74,43 @@ const PriceTable: React.FC<Props> = async ({ variations }) => {
             {/* Variation rows */}
             <table className="w-full border-collapse table-fixed">
               <tbody>
-                {groupedByWidth[width].map(({ width, length, price }, idx) => {
-                  const discountedPrice = getDiscountedPrice(
-                    price,
-                    discount?.discountPercent
-                  );
-                  return (
-                    <tr
-                      key={idx}
-                      className="
+                {groupedByWidth[width].map(
+                  ({ width, length, price, option }, idx) => {
+                    const discountedPrice = getDiscountedPrice(
+                      price,
+                      discount?.discountPercent
+                    );
+                    return (
+                      <tr
+                        key={idx}
+                        className="
                       even:bg-white/30 
                       hover:bg-light-blue/10
                       transition-colors duration-200
                       cursor-default
                     "
-                    >
-                      <td className="py-2 px-2 text-center whitespace-nowrap w-1/2">{`${width}' x ${length}'`}</td>
-                      <td className="py-2 px-2 text-center whitespace-nowrap w-1/2">
-                        {discountedPrice ? (
-                          <span className="flex flex-col items-center">
-                            <span className="line-through decoration-dark-gray text-gray-400">
-                              ${Math.ceil(price).toLocaleString()}
+                      >
+                        <td className="py-2 px-2 text-center whitespace-nowrap w-1/2">{`${width}' x ${length}' ${
+                          option ? ` ${option}` : ""
+                        }`}</td>
+                        <td className="py-2 px-2 text-center whitespace-nowrap w-1/2">
+                          {discountedPrice ? (
+                            <span className="flex flex-col items-center">
+                              <span className="line-through decoration-dark-gray text-gray-400">
+                                ${Math.ceil(price).toLocaleString()}
+                              </span>
+                              <span className="text-green-600 font-semibold">
+                                ${discountedPrice.toLocaleString()}
+                              </span>
                             </span>
-                            <span className="text-green-600 font-semibold">
-                              ${discountedPrice.toLocaleString()}
-                            </span>
-                          </span>
-                        ) : (
-                          `$${Math.ceil(price).toLocaleString()}`
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
+                          ) : (
+                            `$${Math.ceil(price).toLocaleString()}`
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  }
+                )}
               </tbody>
             </table>
           </div>

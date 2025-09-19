@@ -60,19 +60,15 @@ export default async function About() {
 
           <SmallCTA
             title="Want to learn more?"
-            subtitle="Check out our options"
+            subtitle="Let's get in touch!"
             primaryCTA={
-              <LinkButton theme="light" href="/about/delivery" showHeroIcon>
-                Delivery
+              <LinkButton theme="light" href="/contact" showHeroIcon>
+                Contact Us
               </LinkButton>
             }
             secondaryCTA={
-              <LinkButton
-                theme="light"
-                variant="secondary"
-                href="/about/rent-to-own"
-              >
-                Rent-to-Own
+              <LinkButton theme="light" variant="secondary" href="/shop/models">
+                Models
               </LinkButton>
             }
           />
@@ -91,7 +87,7 @@ export default async function About() {
                       key={i}
                       className="flex items-center gap-4 border p-6 rounded-md shadow-sm hover:shadow-md transition-shadow "
                     >
-                      <CheckCircleIcon className="w-6 h-6 text-main-blue flex-shrink-0" />
+                      <CheckCircleIcon className="w-6 h-6 text-accent-heavy-yellow flex-shrink-0" />
                       <div className="font-medium text-gray-900">{value}</div>
                     </li>
                   ))}
