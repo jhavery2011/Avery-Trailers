@@ -100,7 +100,7 @@ export default function TestimonialCarousel({ testimonials }: Props) {
             key={index}
             onClick={() => emblaApi?.scrollTo(index)}
             className={`w-3 h-3 rounded-full transition-colors cursor-pointer ${
-              index === selectedIndex ? "bg-sky-500" : "bg-sky-300/50"
+              index === selectedIndex ? "bg-main-blue" : "bg-main-blue/50"
             }`}
             aria-label={`Go to testimonial ${index + 1}`}
           />
