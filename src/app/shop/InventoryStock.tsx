@@ -9,7 +9,7 @@ import { sortDealersByDistance } from "@/lib/utils/location";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import SearchInput from "./SearchInput";
-import ShedCard from "./TrailerCard";
+import TrailerCard from "./TrailerCard";
 import { Discount } from "@/lib/contentful/types/Discount";
 import { parseSizePrice } from "@/lib/utils/utils";
 
@@ -274,9 +274,9 @@ export default function InventoryStock({
               : modelImageUrl;
 
             return (
-              <ShedCard
+              <TrailerCard
                 key={trailer.vinNumber}
-                shed={trailer}
+                trailer={trailer}
                 fallbackImageUrl={fallbackImageUrl}
                 isAtHomeDealer={trailer.isAtHomeDealer}
                 discount={discount}
