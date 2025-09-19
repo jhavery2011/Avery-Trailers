@@ -17,7 +17,7 @@ import { inspect } from "node:util";
 export async function generateMetadata() {
   const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata");
 
-  const title = "Models | Avery Buildings & Barns";
+  const title = "Models | Avery Trailers";
   const description = siteMeta?.description || "";
   const ogImage = siteMeta?.ogImage;
 

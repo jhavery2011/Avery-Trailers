@@ -36,8 +36,8 @@ export async function generateMetadata({
   const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata");
 
   const title = thisDealer.dealerShortName
-    ? `${thisDealer.dealerShortName} | Avery Buildings & Barns`
-    : "Avery Buildings & Barns";
+    ? `${thisDealer.dealerShortName} | Avery Trailers`
+    : "Avery Trailers";
 
   const description = thisDealer.streetAddress
     ? `Visit ${thisDealer.dealerShortName} at ${thisDealer.streetAddress}${

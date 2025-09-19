@@ -18,7 +18,7 @@ import { notFound } from "next/navigation";
 export async function generateMetadata(): Promise<Metadata> {
   const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata"); // site-wide defaults
 
-  const title = "About | Avery Buildings & Barns";
+  const title = "About | Avery Trailers";
 
   const description = siteMeta?.description || "";
   const ogImage = siteMeta?.ogImage;

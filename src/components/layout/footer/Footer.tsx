@@ -19,10 +19,10 @@ export default async function Footer() {
   const navLinks = await getMenu(true); // shortMenu = true, truncate the menu for the footer
 
   // Fallbacks
-  const footerTitle = footer?.title || "Avery Buildings & Barns";
+  const footerTitle = footer?.title || "Avery Trailers";
   const footerSubtitle =
     footer?.subtitle ||
-    "Quality custom barns and buildings made with care in the heart of the Michigan.";
+    "Quality custom trailers made with care in the heart of the Michigan.";
 
   const businessName =
     contact?.businessLegalName || "Avery Buildings & Barns LLC";

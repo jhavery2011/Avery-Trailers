@@ -30,13 +30,13 @@ export async function generateMetadata({ params }: StockPageParams) {
   // Fallback to site-wide metadata if stock item not found
   if (!trailer) {
     return buildMetadata({
-      title: "Avery Buildings & Barns",
+      title: "Avery Trailers",
       description: siteMeta?.description || "",
       ogImage: siteMeta?.ogImage,
     });
   }
 
-  const title = `${trailer.title} | Avery Buildings & Barns`;
+  const title = `${trailer.title} | Avery Trailers`;
   const description = siteMeta?.description;
   const ogImage = trailer.images[0] || siteMeta?.ogImage;
 

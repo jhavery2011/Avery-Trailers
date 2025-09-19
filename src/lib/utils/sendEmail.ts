@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
+import { getSingleContentful } from "../contentful/getContentful";
+import { ContactData } from "../contentful/types/ContactData";
 import { formatPhoneNumber } from "./utils";
-import { getContentfulContact } from "../contentful/getContentfulContact";
 
 export interface EmailParams {
   name: string;
@@ -26,7 +27,7 @@ export async function sendEmail(data: EmailParams) {
   });
 
   // Who to email? ----------------------------------------------
-  const contactData = await getContentfulContact();
+  const contactData = await getSingleContentful<ContactData>("contactUs");
   console.log(
     "Contentful contact data email:",
     contactData?.primaryContactEmail

@@ -14,17 +14,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata"); // site-wide defaults
 
   return {
-    title: "Dealers | Avery Buildings & Barns",
+    title: "Dealers | Avery Trailers",
     description: siteMeta?.description || "",
     openGraph: {
-      title: "Dealers | Avery Buildings & Barns",
+      title: "Dealers | Avery Trailers",
       description: siteMeta?.description || "",
       images: siteMeta?.ogImage ? [{ url: siteMeta?.ogImage }] : [],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: "Dealers | Avery Buildings & Barns",
+      title: "Dealers | Avery Trailers",
       description: siteMeta?.description || "",
       images: siteMeta?.ogImage ? [siteMeta?.ogImage] : [],
     },

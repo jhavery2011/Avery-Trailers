@@ -74,7 +74,7 @@ export default function InventoryModels({ models }: Props) {
       ) : (
         <div className="flex flex-col items-center justify-center py-24 text-center text-gray-500">
           <p className="mb-4 text-lg">
-            No buildings found matching your search.
+            No trailers found matching your search.
           </p>
           <button
             className="px-4 py-2 rounded border bg-gray-200 hover:bg-gray-300"

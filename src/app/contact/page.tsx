@@ -16,7 +16,7 @@ import ContactPageClient from "./ContactPageClient";
 export async function generateMetadata(): Promise<Metadata> {
   const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata"); // site-wide defaults
 
-  const title = "Contact | Avery Buildings & Barns";
+  const title = "Contact | Avery Trailers";
 
   const description = siteMeta?.description || "";
   const ogImage = siteMeta?.ogImage;

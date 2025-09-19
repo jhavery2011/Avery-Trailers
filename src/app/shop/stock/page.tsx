@@ -16,7 +16,7 @@ import InventoryClient from "../InventoryClient";
 export async function generateMetadata() {
   const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata");
 
-  const title = "Stock | Avery Buildings & Barns";
+  const title = "Stock | Avery Trailers";
   const description = siteMeta?.description || "";
   const ogImage = siteMeta?.ogImage;
 
