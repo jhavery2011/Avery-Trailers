@@ -1,13 +1,13 @@
 import Link from "next/link";
 
 import Container from "@/components/ui/Container";
-import Logo from "@/components/ui/Logo";
 import { getSingleContentful } from "@/lib/contentful/getContentful";
 import { ContactData } from "@/lib/contentful/types/ContactData";
 import { FooterType } from "@/lib/contentful/types/Footer";
 import { getMenu } from "@/lib/getMenu";
 import { formatPhoneNumber } from "@/lib/utils/utils";
 import { Mail, MapPin, PhoneIcon } from "lucide-react";
+import Image from "next/image";
 
 export default async function Footer() {
   // Fetch footer content and contact info in parallel
@@ -41,7 +41,13 @@ export default async function Footer() {
           {/* Logo and Description */}
           <div className="w-full md:w-1/4 shrink-0 flex gap-8">
             <Link href="/">
-              <Logo className="w-20 h-20 fill-light-gray hover:fill-light-blue transition-colors duration-200" />
+              <Image
+                src="/Avery-Logo.svg"
+                alt="Avery Logo"
+                width={192}
+                height={192}
+                className="transition-all duration-300 hover:brightness-85"
+              />
             </Link>
             <div>
               <Link
