@@ -153,7 +153,7 @@ export default async function ModelPage({
 
             {/* Options Area */}
             <div className="grid md:grid-cols-2 gap-6">
-              {model.options.length > 0 && (
+              {model?.options?.length > 0 && (
                 <div>
                   <h3 className="text-xl font-semibold mb-4">Options</h3>
                   <ul className="space-y-2">
