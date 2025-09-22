@@ -1,5 +1,6 @@
 import Hero from "@/components/sections/hero/Hero";
 import Container from "@/components/ui/Container";
+import LoadingTrailer from "@/components/ui/LoadingTrailer";
 import {
   getContentful,
   getSingleContentful,
@@ -10,9 +11,9 @@ import { SeoMetadata } from "@/lib/contentful/types/SEOMetadata";
 import { Trailer } from "@/lib/contentful/types/Trailer";
 import { buildMetadata } from "@/lib/utils/metadata";
 import { notFound } from "next/navigation";
+import { inspect } from "node:util";
 import { Suspense } from "react";
 import InventoryClient from "../InventoryClient";
-import { inspect } from "node:util";
 
 export async function generateMetadata() {
   const siteMeta = await getSingleContentful<SeoMetadata>("seoMetadata");
@@ -51,7 +52,7 @@ export default async function ShopPage() {
       />
 
       <Container className="-mt-12">
-        <Suspense fallback={<div>Loading inventory...</div>}>
+        <Suspense fallback={<LoadingTrailer />}>
           <InventoryClient
             models={models}
             trailers={trailers}

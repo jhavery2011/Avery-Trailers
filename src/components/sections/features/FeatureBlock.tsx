@@ -61,7 +61,7 @@ export default function FeatureBlock({
             className="space-y-6 w-full md:w-1/2"
           >
             {eyebrow && (
-              <span className="text-sm mb-10 font-extrabold uppercase text-accent-heavy-yellow">
+              <span className="text-sm mb-10 font-extrabold uppercase text-main-blue">
                 {eyebrow}
               </span>
             )}
@@ -71,7 +71,7 @@ export default function FeatureBlock({
             <ul className="space-y-3">
               {bullets.map((point, i) => (
                 <li key={i} className="flex items-start gap-2 text-dark-gray">
-                  <CheckCircle className="w-5 h-5 text-accent-heavy-yellow mt-1" />
+                  <CheckCircle className="w-5 h-5 text-main-blue mt-1" />
                   <span>{point}</span>
                 </li>
               ))}

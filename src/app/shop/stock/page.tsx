@@ -1,5 +1,6 @@
 import Hero from "@/components/sections/hero/Hero";
 import Container from "@/components/ui/Container";
+import LoadingTrailer from "@/components/ui/LoadingTrailer";
 import {
   getContentful,
   getSingleContentful,
@@ -44,7 +45,7 @@ export default async function ShopPage() {
       />
 
       <Container className="-mt-12">
-        <Suspense fallback={<div>Loading inventory...</div>}>
+        <Suspense fallback={<LoadingTrailer />}>
           <InventoryClient
             models={models}
             trailers={trailers}

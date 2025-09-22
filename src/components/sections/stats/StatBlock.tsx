@@ -33,7 +33,7 @@ export default function StatBlock({
       transition={{ delay: index * 0.2 }}
     >
       <div className="mb-6 text-main-blue">{icon}</div>
-      <span className="text-4xl font-bold text-accent-heavy-yellow">
+      <span className="text-4xl font-bold text-main-blue">
         {display}
         {suffix}
       </span>

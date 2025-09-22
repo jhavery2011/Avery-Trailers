@@ -143,7 +143,7 @@ export default async function ModelPage({
                       key={i}
                       className="flex items-center gap-2 bg-light-blue/10 text-dark-gray px-3 py-2 rounded-full"
                     >
-                      <CircleCheckBig className="w-4 h-4 text-accent-heavy-yellow" />
+                      <CircleCheckBig className="w-4 h-4 text-main-blue" />
                       <span className="text-sm font-medium">{feature}</span>
                     </li>
                   ))}

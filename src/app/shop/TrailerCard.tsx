@@ -38,7 +38,7 @@ export default function TrailerCard({
 
   return (
     <ProductCard
-      title={`${trailer.vinNumber}`}
+      title={`#${trailer.vinNumber} - ${trailer.title}`}
       href={`/shop/stock/${trailer.vinNumber}`}
       imageUrl={imageUrl}
       cta={"Details"}
