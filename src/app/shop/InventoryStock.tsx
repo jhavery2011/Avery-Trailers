@@ -29,9 +29,6 @@ export default function InventoryStock({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  console.log("models:", models);
-  console.log("trailers:", trailers);
-
   // State for model & dealer filters
   const [modelFilter, setModelFilter] = useState(
     searchParams.get("model") ?? ""

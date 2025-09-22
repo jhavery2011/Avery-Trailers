@@ -14,7 +14,7 @@ import { Trailer } from "@/lib/contentful/types/Trailer";
 import { buildMetadata } from "@/lib/utils/metadata";
 import { getRealPrice, parseSizePrice } from "@/lib/utils/utils";
 import { notFound } from "next/navigation";
-import ShedAvailability from "./TrailerAvailability";
+import TrailerAvailability from "./TrailerAvailability";
 
 interface StockPageParams {
   params: Promise<{ id: string }>;
@@ -214,7 +214,7 @@ export default async function StockPage({
             </div>
 
             {/* Availability */}
-            <ShedAvailability
+            <TrailerAvailability
               trailerDealer={thisTrailer.dealer}
               dealers={dealers}
             />
