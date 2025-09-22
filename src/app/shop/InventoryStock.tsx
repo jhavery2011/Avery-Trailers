@@ -118,8 +118,8 @@ export default function InventoryStock({
     return trailers.filter((trailer) => {
       // Match if model name or vinNumber contains the query
       const matchesModelOrVin =
-        trailer?.model?.modelName.toLowerCase().includes(modelQuery) ||
-        trailer?.vinNumber.toString().includes(modelQuery);
+        trailer.title.toLowerCase().includes(modelQuery) ||
+        trailer.vinNumber.toString().includes(modelQuery);
 
       const dealerName = trailer.dealer.dealerName ?? "";
       const matchesDealer = dealerName.toLowerCase().includes(dealerQuery);
