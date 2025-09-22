@@ -60,6 +60,9 @@ export default async function StockPage({
     (trailer) => trailer.vinNumber === Number(id)
   );
 
+  console.log("This trailer:", thisTrailer);
+  console.log("This trailer's dealer:", thisTrailer?.dealer);
+
   const { length, width, option, price } =
     parseSizePrice(thisTrailer?.sizePrice) || {};
 

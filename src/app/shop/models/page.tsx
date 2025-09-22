@@ -11,7 +11,6 @@ import { SeoMetadata } from "@/lib/contentful/types/SEOMetadata";
 import { Trailer } from "@/lib/contentful/types/Trailer";
 import { buildMetadata } from "@/lib/utils/metadata";
 import { notFound } from "next/navigation";
-import { inspect } from "node:util";
 import { Suspense } from "react";
 import InventoryClient from "../InventoryClient";
 
@@ -31,9 +30,6 @@ export default async function ShopPage() {
     getContentful<Trailer>("trailer"),
     getContentful<Dealer>("dealer"),
   ]);
-
-  console.log(inspect(modelList, { depth: 3, maxArrayLength: 5 })); // Adjust depth as needed
-  // console.log(modelList);
 
   const models = modelList?.models;
 
