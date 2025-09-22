@@ -51,7 +51,7 @@ export default async function StockPage({
   const { id } = await params;
 
   const [trailers, dealers, discount] = await Promise.all([
-    getContentful<Trailer>("trailer"),
+    getContentful<Trailer>("trailer", { query: { include: 2 } }),
     getContentful<Dealer>("dealer"),
     getSingleContentful<Discount>("discount"),
   ]);
@@ -59,9 +59,6 @@ export default async function StockPage({
   const thisTrailer = trailers.find(
     (trailer) => trailer.vinNumber === Number(id)
   );
-
-  console.log("This trailer:", thisTrailer);
-  console.log("This trailer's dealer:", thisTrailer?.dealer);
 
   const { length, width, option, price } =
     parseSizePrice(thisTrailer?.sizePrice) || {};
