@@ -29,6 +29,9 @@ export default function InventoryStock({
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  console.log("models:", models);
+  console.log("trailers:", trailers);
+
   // State for model & dealer filters
   const [modelFilter, setModelFilter] = useState(
     searchParams.get("model") ?? ""
@@ -115,8 +118,8 @@ export default function InventoryStock({
     return trailers.filter((trailer) => {
       // Match if model name or vinNumber contains the query
       const matchesModelOrVin =
-        trailer.model.modelName.toLowerCase().includes(modelQuery) ||
-        trailer.vinNumber.toString().includes(modelQuery);
+        trailer?.model?.modelName.toLowerCase().includes(modelQuery) ||
+        trailer?.vinNumber.toString().includes(modelQuery);
 
       const dealerName = trailer.dealer.dealerName ?? "";
       const matchesDealer = dealerName.toLowerCase().includes(dealerQuery);
