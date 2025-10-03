@@ -24,6 +24,7 @@ const raleway = Raleway({
   display: "swap",
 });
 
+// Generate metadata
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await getSingleContentful<SeoMetadata>("seoMetadata");
 
